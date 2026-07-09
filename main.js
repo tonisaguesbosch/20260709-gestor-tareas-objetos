@@ -1,8 +1,7 @@
 // Gestor de tasques
 
-// Estructura de dades
+// Estructura de dades {nom: string, completada: boolean}
 const tasques = [];
-const completades = [];
 
 const prompt = require("prompt-sync")();
 
@@ -23,29 +22,30 @@ function mostrarMenu() {
 
 // Funció per afegir una tasca
 function afegirTasca(){
-    let novaTasca = prompt('Nova Tasca: ')?.trim() ?? '';
-    if (novaTasca === '') return 'La tasca no pot estar buida';
+    let novaTascaNom = prompt('Nova Tasca: ')?.trim() ?? '';
+    if (novaTascaNom === '') return 'La tasca no pot estar buida';
 
-    let duplicada = tasques.find(tasca => tasca.toLowerCase() === novaTasca.toLowerCase());
+    let duplicada = tasques.find(tasca => tasca.nom.toLowerCase() === novaTascaNom.toLowerCase());
     if (duplicada) return 'Aquesta tasca ja existeix';
 
+    const novaTasca = {
+        nom: novaTascaNom,
+        completada: false
+    }
     tasques.push(novaTasca);
-    completades.push(false);
     return 'Tasca afegida correctament';
 }
 
 // Funció per mostrar les tasques
 function mostrarTasques(){
     if (tasques.length === 0) return 'No hi ha tasques';
-    let llistatTasques = '==== LListat de tasques ====\n';
+    
+    const llistatTasques = tasques
+        .map((tasca, index) => `${index + 1}. ${tasca.nom} - ${tasca.completada ? 'Completada' : 'Pendent'}`)
+        .join('\n');
+    
 
-    tasques.forEach((tasca, index) =>{
-        let estat = completades[index] ? 'Completada' : 'Pendent';
-        let itemLlistat = `${index + 1}. ${tasca} - ${estat}`;
-        llistatTasques += itemLlistat + '\n';
-    });
-
-    return llistatTasques;
+    return `==== Llistat de tasques ====\n${llistatTasques}`;
 }
 
 
@@ -68,14 +68,13 @@ function modificarTasca(index, accio){
     if (index === -1) return 'Tasca no vàlida';
 
     if (accio === 'completar'){
-        if (completades[index]) return 'La tasca ja estaba completada!';
-        completades[index] = true;
+        if (tasques[index].completada) return 'La tasca ja estaba completada!';
+        tasques[index].completada = true;
         return 'Tasca completada!!';
     }
   
     if (accio === 'esborrar'){
         tasques.splice(index, 1);
-        completades.splice(index, 1);
         return 'Tasca eliminada!!';
     }
   
@@ -88,7 +87,7 @@ function mostrarEstadistiques(){
 
     let total = tasques.length;
 
-    let fetes = completades.filter(estat => estat).length;
+    let fetes = tasques.filter(tasca => tasca.completada).length;
 
     let pendents = total - fetes;
 
@@ -103,21 +102,14 @@ function mostrarEstadistiques(){
 // Funció per filtrar les tasques pendents
 
  function mostrarTasquesPendents(){
-    let tasquesPendents = tasques.filter(
-        (_, index) => !completades[index]
-    );
+    const tasquesPendents = tasques
+        .filter(tasca => !tasca.completada)
+        .map((tasca, index) => `${index + 1}. ${tasca.nom}`)
+        .join('\n');
 
-    if (tasquesPendents.length === 0){
-        return 'No hi ha tasques pendents';
-    }
-
-    let resultat = '=== Tasques pendents ===\n';
-
-    tasquesPendents.forEach((tasca, index) => {
-        resultat += `${index + 1}. ${tasca}\n`;
-    });
-
-    return resultat;
+    if (!tasquesPendents) return 'no hi ha tasques pendents'
+    
+    return `==== Tasques pendents ====\n${tasquesPendents}`;
 }
 
 
