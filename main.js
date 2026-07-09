@@ -1,11 +1,11 @@
-// Gestor de tasques
-
-// Estructura de dades {nom: string, completada: boolean}
 const tasques = [];
 
 const prompt = require("prompt-sync")();
 
-// Funció per mostrar el menú
+/**
+ * Muestra el menú principal y solicita una opción al usuario.
+ * @returns {number} Opción seleccionada por el usuario.
+ */
 function mostrarMenu() {
 
     console.log("\n===== Gestor de tasques =====");
@@ -20,7 +20,10 @@ function mostrarMenu() {
     return Number(prompt("Opció: "));
 }
 
-// Funció per afegir una tasca
+/**
+ * Añade una nueva tarea al listado si el nombre es válido y no está duplicado.
+ * @returns {string} Mensaje indicando el resultado de la operación.
+ */
 function afegirTasca(){
     let novaTascaNom = prompt('Nova Tasca: ')?.trim() ?? '';
     if (novaTascaNom === '') return 'La tasca no pot estar buida';
@@ -36,7 +39,10 @@ function afegirTasca(){
     return 'Tasca afegida correctament';
 }
 
-// Funció per mostrar les tasques
+/**
+ * Construye y devuelve un listado con todas las tareas.
+ * @returns {string} Texto con el listado de tareas o un mensaje si está vacío.
+ */
 function mostrarTasques(){
     if (tasques.length === 0) return 'No hi ha tasques';
     
@@ -44,12 +50,13 @@ function mostrarTasques(){
         .map((tasca, index) => `${index + 1}. ${tasca.nom} - ${tasca.completada ? 'Completada' : 'Pendent'}`)
         .join('\n');
     
-
     return `==== Llistat de tasques ====\n${llistatTasques}`;
 }
 
-
-// Funció per obtenir un índex vàlid
+/**
+ * Solicita al usuario un número de tarea y devuelve el índice válido.
+ * @returns {number} Índice de la tarea (0-based) o -1 si no es válido.
+ */
 function obtenirIndexValid(){
     let numero = Number(prompt('Número de tasca')?.trim() ?? '');
     if (isNaN(numero) || numero <= 0) return -1;
@@ -57,13 +64,18 @@ function obtenirIndexValid(){
     let index = numero - 1;
 
     if (index < 0 || index >= tasques.length){
-        return -1; // sentinel value
+        return -1;
     }
 
     return index;
 }
 
-// Funció unificada per esborrar o marcar una tasca com a completada
+/**
+ * Modifica una tarea concreta: la marca como completada o la elimina.
+ * @param {number} index Índice de la tarea (0-based).
+ * @param {string} accio Acción a realizar: 'completar' | 'esborrar'.
+ * @returns {string} Mensaje con el resultado de la operación.
+ */
 function modificarTasca(index, accio){
     if (index === -1) return 'Tasca no vàlida';
 
@@ -80,8 +92,10 @@ function modificarTasca(index, accio){
   
 }
 
-
-// Funció per mostrar estadístiques
+/**
+ * Calcula y devuelve estadísticas sobre las tareas actuales.
+ * @returns {string} Texto con total, completadas y pendientes o un mensaje si no hay tareas.
+ */
 function mostrarEstadistiques(){
     if (tasques.length === 0) return 'No hi han estadístiques!';
 
@@ -98,10 +112,11 @@ function mostrarEstadistiques(){
     `;
     return estadistica;
 }
-
-// Funció per filtrar les tasques pendents
-
- function mostrarTasquesPendents(){
+/**
+ * Devuelve un listado con las tareas pendientes.
+ * @returns {string} Listado de tareas pendientes o mensaje si no hay ninguna.
+ */
+function mostrarTasquesPendents(){
     const tasquesPendents = tasques
         .filter(tasca => !tasca.completada)
         .map((tasca, index) => `${index + 1}. ${tasca.nom}`)
@@ -112,8 +127,10 @@ function mostrarEstadistiques(){
     return `==== Tasques pendents ====\n${tasquesPendents}`;
 }
 
-
-// Funció principal
+/**
+ * Bucle principal del programa: muestra el menú y ejecuta las acciones seleccionadas.
+ * No devuelve valor significativo; finaliza cuando el usuario elige salir.
+ */
 function main(){
     let opcio;
 
